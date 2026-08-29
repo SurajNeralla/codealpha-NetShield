@@ -1,0 +1,109 @@
+{% extends 'base.html' %}
+
+{% block title %}Documentation - NetShield IDS{% endblock %}
+
+{% block header_title %}System Documentation & Educational Guide{% endblock %}
+
+{% block content %}
+<div class="panel-card doc-container">
+    <div class="panel-header">
+        <h3><i class="fa-solid fa-book"></i> NetShield IDS System Architecture</h3>
+    </div>
+    <div class="panel-body doc-content-body">
+        
+        <section class="doc-section">
+            <h2>1. Introduction</h2>
+            <p>A <strong>Network Intrusion Detection System (NIDS)</strong> is a critical cybersecurity defense asset that monitors network traffic segments for suspicious patterns, policy violations, and known exploitation signatures. NetShield IDS is built to showcase NIDS principles in a clear, professional SOC Dashboard interface.</p>
+        </section>
+
+        <section class="doc-section">
+            <h2>2. Project Objectives (Task 4)</h2>
+            <p>This project achieves all criteria mandated for Task 4:</p>
+            <ol>
+                <li><strong>Suricata NIDS Integration:</strong> Fully integrates with Suricata sensor engines to parse raw alerts.</li>
+                <li><strong>Rule-Based Triggering:</strong> Supports custom rule creation (SID configurations) with real-time alerting.</li>
+                <li><strong>Live Traffic Monitoring:</strong> Evaluates incoming events and parses packets volume.</li>
+                <li><strong>Incident Mitigation:</strong> Implements defensive response protocols including host IP isolation.</li>
+                <li><strong>SOC Visualizations:</strong> Renders multi-series statistics, threat vectors, timelines, and downloadable reports.</li>
+            </ol>
+        </section>
+
+        <section class="doc-section">
+            <h2>3. Architectural Flow</h2>
+            <p>The diagram below outlines how packets traverse NetShield's defense layers:</p>
+            <div class="doc-ascii-diagram">
+<pre>
+   +-----------------------+
+   |  Network Traffic LAN  |
+   +-----------------------+
+               |
+               v
+   +-----------------------+
+   |   Suricata IDS Node   | <--- [Custom Rules Enabled]
+   +-----------------------+
+               | (Writes alerts to)
+               v
+   +-----------------------+
+   |  eve.json Alert Logs  |
+   +-----------------------+
+               |
+               v (Monitored by)
+   +-----------------------+
+   |  Python Log Parser    | <--- [Offset Byte Pointer]
+   +-----------------------+
+               |
+               v (Processed by)
+   +-----------------------+
+   | Alert Processing Eng  | ---> [IP Containment check]
+   +-----------------------+
+               |
+               v (Persisted to)
+   +-----------------------+
+   | SQLite Local DB       |
+   +-----------------------+
+               |
+               v (Served by)
+   +-----------------------+
+   | Flask Backend App     |
+   +-----------------------+
+               |
+               v (Renders)
+   +-----------------------+
+   | SOC Dashboard / UI    | ---> [Chart.js / Threat Maps]
+   +-----------------------+
+</pre>
+            </div>
+        </section>
+
+        <section class="doc-section">
+            <h2>4. Detection Principles</h2>
+            <p>NetShield employs two main classes of traffic evaluation:</p>
+            <ul>
+                <li><strong>Signature-Based Detections:</strong> Compares incoming payloads against predefined strings (e.g., matching SQL sequences like <code>UNION SELECT</code> or malware hashes).</li>
+                <li><strong>Heuristic / Threshold Detections:</strong> Evaluates traffic frequencies. For instance, triggering a <em>Port Scan Alert</em> when a host requests 10 ports in 5 seconds.</li>
+            </ul>
+        </section>
+
+        <section class="doc-section">
+            <h2>5. Response Actions</h2>
+            <p>When threats trigger rules, analysts can choose from several response protocols:</p>
+            <ul>
+                <li><strong>Simulated Containment (Block Host):</strong> Restricts the host IP from network resources. To ensure local testing remains safe, this is maintained in the application-level blocklist and does not touch the operating system's firewall.</li>
+                <li><strong>Investigation Review:</strong> Flags the alert status to audit the incident progression.</li>
+                <li><strong>False Positive Audits:</strong> Tags alerts as informational to suppress notifications from harmless nodes.</li>
+            </ul>
+        </section>
+
+        <section class="doc-section">
+            <h2>6. Limitations & Future Extensions</h2>
+            <p>While NetShield demonstrates standard SOC actions, enterprise deployments face limitations:</p>
+            <ul>
+                <li><strong>Encrypted Traffic:</strong> IDS sensors cannot evaluate TLS/SSL encrypted packets without proxy decryption nodes.</li>
+                <li><strong>Zero-Day Vulnerabilities:</strong> Signature matches only detect known attack patterns.</li>
+            </ul>
+            <p>Future scopes include: <strong>Machine Learning models</strong> to map normal baseline traffic and flag anomalies, <strong>SIEM API synchronization</strong> (e.g. Splunk, Elastic), and <strong>SMS/Slack webhooks</strong> for critical events.</p>
+        </section>
+
+    </div>
+</div>
+{% endblock %}

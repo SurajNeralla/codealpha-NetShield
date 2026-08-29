@@ -1,0 +1,108 @@
+{% extends 'base.html' %}
+
+{% block title %}Network Monitor - NetShield IDS{% endblock %}
+
+{% block header_title %}Network Traffic Monitor{% endblock %}
+
+{% block content %}
+<div class="alert-banner info" id="network-demo-notice">
+    <div class="banner-icon"><i class="fa-solid fa-chart-line"></i></div>
+    <div class="banner-text">
+        <strong>DEMO DATA ACTIVE:</strong> Real-time network card statistics are unavailable. Visualizing simulated network baseline traffic.
+    </div>
+</div>
+
+<!-- Network Status Panel -->
+<div class="network-stats-strip metrics-grid secondary">
+    <div class="metric-card secondary">
+        <div class="metric-content">
+            <span class="label">Bandwidth Usage</span>
+            <h4 id="net-bandwidth" class="mono">14.8 Mbps</h4>
+        </div>
+        <div class="mini-trend green"><i class="fa-solid fa-arrow-up-long"></i> Active</div>
+    </div>
+    <div class="metric-card secondary">
+        <div class="metric-content">
+            <span class="label">Packets / Sec</span>
+            <h4 id="net-pps" class="mono">842 pps</h4>
+        </div>
+        <div class="mini-trend green"><i class="fa-solid fa-wave-square"></i> Normal</div>
+    </div>
+    <div class="metric-card secondary">
+        <div class="metric-content">
+            <span class="label">Active Connections</span>
+            <h4 id="net-connections" class="mono">124</h4>
+        </div>
+        <div class="mini-trend green"><i class="fa-solid fa-arrow-trend-up"></i> Live</div>
+    </div>
+    <div class="metric-card secondary">
+        <div class="metric-content">
+            <span class="label">Sensor Drop Rate</span>
+            <h4 id="net-droprate" class="mono">0.00%</h4>
+        </div>
+        <div class="mini-trend green"><i class="fa-solid fa-circle-check"></i> 0 Loss</div>
+    </div>
+</div>
+
+<!-- Chart Grids -->
+<div class="dashboard-grid">
+    <!-- Packets per second live updating line chart -->
+    <div class="panel-card col-span-3">
+        <div class="panel-header">
+            <h3><i class="fa-solid fa-chart-line"></i> Packets Per Second (Real-time)</h3>
+        </div>
+        <div class="panel-body">
+            <div class="chart-container" style="position: relative; height: 260px; width: 100%;">
+                <canvas id="chart-pps-live"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Threat event frequency bar chart -->
+    <div class="panel-card col-span-2">
+        <div class="panel-header">
+            <h3><i class="fa-solid fa-chart-bar"></i> Network Events by Severity</h3>
+        </div>
+        <div class="panel-body">
+            <div class="chart-container" style="position: relative; height: 260px; width: 100%;">
+                <canvas id="chart-events-severity"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="dashboard-grid mt-20">
+    <!-- Protocol breakdown TCP vs UDP line chart -->
+    <div class="panel-card col-span-3">
+        <div class="panel-header">
+            <h3><i class="fa-solid fa-chart-area"></i> Protocol Traffic Volume (kbps)</h3>
+        </div>
+        <div class="panel-body">
+            <div class="chart-container" style="position: relative; height: 260px; width: 100%;">
+                <canvas id="chart-protocols-volume"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Application protocol distribution pie chart -->
+    <div class="panel-card col-span-2">
+        <div class="panel-header">
+            <h3><i class="fa-solid fa-chart-pie"></i> Application Protocols (HTTP vs DNS vs SSH vs TLS)</h3>
+        </div>
+        <div class="panel-body">
+            <div class="chart-container" style="position: relative; height: 260px; width: 100%;">
+                <canvas id="chart-app-distribution"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        initNetworkMonitorCharts();
+        startNetworkPolling();
+    });
+</script>
+{% endblock %}

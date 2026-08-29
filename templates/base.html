@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}NetShield IDS - SOC Platform{% endblock %}</title>
+    <!-- Google Fonts Outfit & Roboto Mono for numbers -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Roboto+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome for professional SOC icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <!-- Custom Style Sheet -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    {% block extra_head %}{% endblock %}
+</head>
+<body>
+    <div class="soc-layout">
+        <!-- Sidebar Navigation -->
+        <aside class="soc-sidebar">
+            <div class="sidebar-brand">
+                <div class="brand-logo">
+                    <i class="fa-solid fa-shield-halved"></i>
+                </div>
+                <div class="brand-text">
+                    <h2>NETSHIELD</h2>
+                    <span>IDS ENGINE</span>
+                </div>
+            </div>
+
+            <nav class="sidebar-nav">
+                <ul>
+                    <li class="{% if active_page == 'dashboard' %}active{% endif %}">
+                        <a href="{{ url_for('route_dashboard') }}">
+                            <i class="fa-solid fa-chart-line"></i>
+                            <span>Dashboard</span>
+                        </a>
+                    </li>
+                    <li class="{% if active_page == 'alerts' %}active{% endif %}">
+                        <a href="{{ url_for('route_alerts') }}">
+                            <i class="fa-solid fa-bell"></i>
+                            <span>Live Alerts</span>
+                            <span class="nav-badge" id="sidebar-alert-badge" style="display:none;">0</span>
+                        </a>
+                    </li>
+                    <li class="{% if active_page == 'network' %}active{% endif %}">
+                        <a href="{{ url_for('route_network') }}">
+                            <i class="fa-solid fa-network-wired"></i>
+                            <span>Network Monitor</span>
+                        </a>
+                    </li>
+                    <li class="{% if active_page == 'rules' %}active{% endif %}">
+                        <a href="{{ url_for('route_rules') }}">
+                            <i class="fa-solid fa-filter"></i>
+                            <span>Detection Rules</span>
+                        </a>
+                    </li>
+                    <li class="{% if active_page == 'blocklist' %}active{% endif %}">
+                        <a href="{{ url_for('route_blocklist') }}">
+                            <i class="fa-solid fa-ban"></i>
+                            <span>Blocklist</span>
+                        </a>
+                    </li>
+                    <li class="{% if active_page == 'threat_map' %}active{% endif %}">
+                        <a href="{{ url_for('route_threat_map') }}">
+                            <i class="fa-solid fa-earth-americas"></i>
+                            <span>Threat Map</span>
+                        </a>
+                    </li>
+                    <li class="{% if active_page == 'reports' %}active{% endif %}">
+                        <a href="{{ url_for('route_reports') }}">
+                            <i class="fa-solid fa-file-shield"></i>
+                            <span>Reports</span>
+                        </a>
+                    </li>
+                    <li class="{% if active_page == 'health' %}active{% endif %}">
+                        <a href="{{ url_for('route_health') }}">
+                            <i class="fa-solid fa-heartbeat"></i>
+                            <span>System Health</span>
+                        </a>
+                    </li>
+                    <li class="{% if active_page == 'documentation' %}active{% endif %}">
+                        <a href="{{ url_for('route_documentation') }}">
+                            <i class="fa-solid fa-book-open"></i>
+                            <span>Documentation</span>
+                        </a>
+                    </li>
+                    <li class="{% if active_page == 'settings' %}active{% endif %}">
+                        <a href="{{ url_for('route_settings') }}">
+                            <i class="fa-solid fa-gear"></i>
+                            <span>Settings</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="footer-info">
+                    <span class="label">IDS Engine</span>
+                    <span class="val" id="footer-engine-mode">Demo Mode</span>
+                </div>
+                <div class="footer-info">
+                    <span class="label">Status</span>
+                    <span class="status-indicator-inline" id="footer-status-indicator">
+                        <span class="dot green"></span>
+                        <span class="txt">Active</span>
+                    </span>
+                </div>
+                <div class="footer-version">v1.0</div>
+            </div>
+        </aside>
+
+        <!-- Main Body Wrapper -->
+        <main class="soc-main">
+            <!-- Header bar -->
+            <header class="soc-header">
+                <div class="header-left">
+                    <h1>{% block header_title %}Security Operations Center{% endblock %}</h1>
+                    <p class="header-subtitle">Network Intrusion Detection & Monitoring</p>
+                </div>
+                <div class="header-right">
+                    <div class="system-badge" id="monitoring-badge">
+                        <span class="dot green" id="badge-dot"></span>
+                        <span class="text" id="badge-text">SYSTEM ACTIVE</span>
+                    </div>
+                    <div class="header-actions">
+                        <button class="btn btn-success btn-sm" id="btn-start-monitoring" onclick="controlMonitoring(true)">
+                            <i class="fa-solid fa-play"></i> Start Monitoring
+                        </button>
+                        <button class="btn btn-danger btn-sm" id="btn-stop-monitoring" onclick="controlMonitoring(false)">
+                            <i class="fa-solid fa-stop"></i> Stop Monitoring
+                        </button>
+                        <button class="btn btn-accent btn-sm" id="btn-demo-mode" onclick="triggerDemoRun()">
+                            <i class="fa-solid fa-wand-magic-sparkles"></i> Start Demonstration
+                        </button>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Page Content -->
+            <div class="soc-content">
+                {% block content %}{% endblock %}
+            </div>
+        </main>
+    </div>
+
+    <!-- Alert Investigation Modal -->
+    <div id="investigation-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fa-solid fa-magnifying-glass-chart"></i> Alert Investigation</h3>
+                <span class="close-btn" onclick="closeInvestigationModal()">&times;</span>
+            </div>
+            <div class="modal-body" id="modal-alert-details">
+                <!-- Content injected dynamically -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Client Script -->
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

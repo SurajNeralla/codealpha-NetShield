@@ -1,0 +1,98 @@
+[
+  {
+    "signature": "Suspicious Port Scan Detected",
+    "rule_id": "SID-1001",
+    "severity": "High",
+    "category": "Reconnaissance",
+    "source_ip": "192.168.1.52",
+    "destination_ip": "192.168.1.1",
+    "source_port": 58492,
+    "destination_port": 80,
+    "protocol": "TCP",
+    "description": "Rapid sequential connection attempts detected on multiple ports from a single source host within a brief timeframe, indicating active port scanning or network enumeration."
+  },
+  {
+    "signature": "Possible SQL Injection Attempt",
+    "rule_id": "SID-1002",
+    "severity": "Critical",
+    "category": "Web Attacks",
+    "source_ip": "192.168.1.45",
+    "destination_ip": "192.168.1.10",
+    "source_port": 49210,
+    "destination_port": 80,
+    "protocol": "TCP",
+    "description": "Inbound HTTP request contained characteristic SQL injection patterns (e.g. 'UNION SELECT' or 'OR 1=1' in URI parameter), indicating a potential database exploitation attempt."
+  },
+  {
+    "signature": "Unusual DNS Request Pattern",
+    "rule_id": "SID-1003",
+    "severity": "Medium",
+    "category": "DNS Anomalies",
+    "source_ip": "192.168.1.27",
+    "destination_ip": "8.8.8.8",
+    "source_port": 51920,
+    "destination_port": 53,
+    "protocol": "UDP",
+    "description": "High frequency of queries for non-existent domains (NXDOMAIN) originating from a local workstation, indicating a potential malware infection or DNS tunnel activity."
+  },
+  {
+    "signature": "Multiple Authentication Failures",
+    "rule_id": "SID-1004",
+    "severity": "High",
+    "category": "Authentication Attacks",
+    "source_ip": "192.168.1.88",
+    "destination_ip": "192.168.1.5",
+    "source_port": 34212,
+    "destination_port": 22,
+    "protocol": "TCP",
+    "description": "Exceeded threshold for failed SSH authentication attempts within 60 seconds. This signature indicates potential brute-force activity aiming to guess credentials on an internal system."
+  },
+  {
+    "signature": "Malware Signature Match",
+    "rule_id": "SID-1005",
+    "severity": "Critical",
+    "category": "Malware Indicators",
+    "source_ip": "192.168.1.112",
+    "destination_ip": "198.51.100.42",
+    "source_port": 50212,
+    "destination_port": 443,
+    "protocol": "TCP",
+    "description": "Outbound connection matches known threat intelligence rules for Command & Control (C2) servers or exhibits behaviors associated with active Trojan/Malware beaconing."
+  },
+  {
+    "signature": "Unusual Network Traffic",
+    "rule_id": "SID-1006",
+    "severity": "Low",
+    "category": "Policy Violations",
+    "source_ip": "192.168.1.15",
+    "destination_ip": "203.0.113.8",
+    "source_port": 62100,
+    "destination_port": 8080,
+    "protocol": "TCP",
+    "description": "System initiated an outbound TCP connection on a non-standard port that deviates from the baseline business hours usage pattern, representing a policy violation or shadow IT usage."
+  },
+  {
+    "signature": "Suspicious DNS TXT Query",
+    "rule_id": "SID-1007",
+    "severity": "Medium",
+    "category": "DNS Anomalies",
+    "source_ip": "192.168.1.27",
+    "destination_ip": "8.8.4.4",
+    "source_port": 51921,
+    "destination_port": 53,
+    "protocol": "UDP",
+    "description": "Detected a DNS TXT record query carrying a large alphanumeric payload. This technique is often used in DNS data exfiltration, C2 channels, or hidden queries."
+  },
+  {
+    "signature": "Suspicious HTTP Request Header",
+    "rule_id": "SID-1008",
+    "severity": "Medium",
+    "category": "Web Attacks",
+    "source_ip": "192.168.1.73",
+    "destination_ip": "192.168.1.10",
+    "source_port": 49821,
+    "destination_port": 80,
+    "protocol": "TCP",
+    "description": "HTTP request User-Agent matches known vulnerability scanners (e.g. Acunetix, Nikto, Nmap Scripting Engine), suggesting reconnaissance against exposed web applications."
+  }
+]

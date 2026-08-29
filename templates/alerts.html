@@ -1,0 +1,124 @@
+{% extends 'base.html' %}
+
+{% block title %}Security Alerts - NetShield IDS{% endblock %}
+
+{% block header_title %}Live Security Alerts Feed{% endblock %}
+
+{% block content %}
+<div class="alerts-control-panel panel-card">
+    <div class="panel-header">
+        <h3><i class="fa-solid fa-sliders"></i> Search & Filters</h3>
+    </div>
+    <div class="panel-body">
+        <form id="alerts-filter-form" onsubmit="event.preventDefault(); applyAlertFilters();" class="filter-form-grid">
+            <!-- Search field -->
+            <div class="filter-field search-box-field">
+                <label for="search-input">Global Search</label>
+                <div class="search-input-wrapper">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="text" id="search-input" placeholder="Search by IP, signature, rule ID..." oninput="applyAlertFilters()">
+                </div>
+            </div>
+
+            <!-- Severity filter -->
+            <div class="filter-field">
+                <label for="filter-severity">Severity</label>
+                <select id="filter-severity" onchange="applyAlertFilters()">
+                    <option value="">All Severities</option>
+                    <option value="Critical">Critical</option>
+                    <option value="High">High</option>
+                    <option value="Medium">Medium</option>
+                    <option value="Low">Low</option>
+                </select>
+            </div>
+
+            <!-- Protocol filter -->
+            <div class="filter-field">
+                <label for="filter-protocol">Protocol</label>
+                <select id="filter-protocol" onchange="applyAlertFilters()">
+                    <option value="">All Protocols</option>
+                    <option value="TCP">TCP</option>
+                    <option value="UDP">UDP</option>
+                    <option value="ICMP">ICMP</option>
+                    <option value="HTTP">HTTP</option>
+                    <option value="DNS">DNS</option>
+                </select>
+            </div>
+
+            <!-- Status filter -->
+            <div class="filter-field">
+                <label for="filter-status">Review Status</label>
+                <select id="filter-status" onchange="applyAlertFilters()">
+                    <option value="">All Statuses</option>
+                    <option value="New">New</option>
+                    <option value="Investigating">Investigating</option>
+                    <option value="Resolved">Resolved</option>
+                    <option value="False Positive">False Positive</option>
+                </select>
+            </div>
+
+            <!-- Category filter -->
+            <div class="filter-field">
+                <label for="filter-category">Threat Category</label>
+                <select id="filter-category" onchange="applyAlertFilters()">
+                    <option value="">All Categories</option>
+                    <option value="Reconnaissance">Reconnaissance</option>
+                    <option value="Network Scanning">Network Scanning</option>
+                    <option value="Web Attacks">Web Attacks</option>
+                    <option value="Authentication Attacks">Authentication Attacks</option>
+                    <option value="Malware Indicators">Malware Indicators</option>
+                    <option value="DNS Anomalies">DNS Anomalies</option>
+                    <option value="Policy Violations">Policy Violations</option>
+                    <option value="Other">Other</option>
+                </select>
+            </div>
+            
+            <div class="filter-field reset-btn-field">
+                <button type="button" class="btn btn-outline btn-block" onclick="resetAlertFilters()">
+                    <i class="fa-solid fa-rotate-left"></i> Reset Filters
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="panel-card mt-20">
+    <div class="panel-header flex-between">
+        <h3><i class="fa-solid fa-list"></i> Detection History</h3>
+        <span class="count-indicator" id="filtered-alerts-count">Showing 0 alerts</span>
+    </div>
+    <div class="panel-body table-responsive">
+        <table class="soc-table" id="alerts-table">
+            <thead>
+                <tr>
+                    <th>Timestamp</th>
+                    <th>Severity</th>
+                    <th>Threat Signature</th>
+                    <th>Source Host</th>
+                    <th>Destination Host</th>
+                    <th>Proto</th>
+                    <th>Review Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody id="alerts-table-body">
+                <!-- Rows injected dynamically -->
+                <tr>
+                    <td colspan="8" class="text-center">
+                        <i class="fa-solid fa-circle-notch fa-spin"></i> Loading alert records...
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        // Fetch initially and start polling
+        startAlertPageOperations();
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,188 @@
+{% extends 'base.html' %}
+
+{% block title %}SOC Dashboard - NetShield IDS{% endblock %}
+
+{% block header_title %}Security Operations Center Dashboard{% endblock %}
+
+{% block content %}
+<!-- Demo Alert Status Banner -->
+<div class="alert-banner info" id="demo-banner" style="display: none;">
+    <div class="banner-icon"><i class="fa-solid fa-circle-info"></i></div>
+    <div class="banner-text">
+        <strong>DEMONSTRATION RUN ACTIVE:</strong> NetShield is generating safe simulated threat vectors to demonstrate SOC capabilities.
+    </div>
+</div>
+
+<div class="alert-banner warning" id="suricata-missing-banner" style="display: none;">
+    <div class="banner-icon"><i class="fa-solid fa-triangle-exclamation"></i></div>
+    <div class="banner-text">
+        <strong>SURICATA NOT DETECTED:</strong> The Suricata service is not running or the log file was not found. NetShield is running in <strong>Demo Mode</strong>. You can click <strong>Start Demonstration</strong> to simulate alerts.
+    </div>
+</div>
+
+<!-- Primary Metrics Row -->
+<div class="metrics-grid">
+    <div class="metric-card total">
+        <div class="metric-icon"><i class="fa-solid fa-wave-square"></i></div>
+        <div class="metric-info">
+            <span class="label">Total Alerts</span>
+            <h3 id="stat-total" class="mono">0</h3>
+        </div>
+    </div>
+    <div class="metric-card critical">
+        <div class="metric-icon"><i class="fa-solid fa-circle-exclamation"></i></div>
+        <div class="metric-info">
+            <span class="label">Critical Detections</span>
+            <h3 id="stat-critical" class="mono">0</h3>
+        </div>
+    </div>
+    <div class="metric-card high">
+        <div class="metric-icon"><i class="fa-solid fa-triangle-exclamation"></i></div>
+        <div class="metric-info">
+            <span class="label">High Threats</span>
+            <h3 id="stat-high" class="mono">0</h3>
+        </div>
+    </div>
+    <div class="metric-card medium">
+        <div class="metric-icon"><i class="fa-solid fa-circle-nodes"></i></div>
+        <div class="metric-info">
+            <span class="label">Medium Anomalies</span>
+            <h3 id="stat-medium" class="mono">0</h3>
+        </div>
+    </div>
+    <div class="metric-card low">
+        <div class="metric-icon"><i class="fa-solid fa-info-circle"></i></div>
+        <div class="metric-info">
+            <span class="label">Low Alerts</span>
+            <h3 id="stat-low" class="mono">0</h3>
+        </div>
+    </div>
+</div>
+
+<!-- Secondary Statistics Grid -->
+<div class="metrics-grid secondary">
+    <div class="metric-card secondary">
+        <div class="metric-content">
+            <span class="label">Packets Analyzed</span>
+            <h4 id="stat-packets" class="mono">24,821</h4>
+        </div>
+        <div class="mini-trend green"><i class="fa-solid fa-arrow-trend-up"></i> Live</div>
+    </div>
+    <div class="metric-card secondary">
+        <div class="metric-content">
+            <span class="label">Threats Logged</span>
+            <h4 id="stat-threats-detected" class="mono">0</h4>
+        </div>
+        <div class="mini-trend red" id="threat-trend-label"><i class="fa-solid fa-shield-halved"></i> 0%</div>
+    </div>
+    <div class="metric-card secondary">
+        <div class="metric-content">
+            <span class="label">Blocked Hosts</span>
+            <h4 id="stat-blocked" class="mono">0</h4>
+        </div>
+        <div class="mini-trend orange" id="blocked-trend-label"><i class="fa-solid fa-ban"></i> Active</div>
+    </div>
+    <div class="metric-card secondary">
+        <div class="metric-content">
+            <span class="label">Network Status</span>
+            <h4 id="stat-status" class="status-ok">Protected</h4>
+        </div>
+        <div class="mini-trend green"><i class="fa-solid fa-circle-check"></i> Sec</div>
+    </div>
+</div>
+
+<!-- Main Dashboard Grid Layout -->
+<div class="dashboard-grid">
+    <!-- Left Column: Live Alerts Feed -->
+    <div class="panel-card col-span-3 scrollable-panel">
+        <div class="panel-header">
+            <h3><i class="fa-solid fa-tower-broadcast"></i> Live Security Alerts</h3>
+            <div class="header-actions">
+                <a href="{{ url_for('route_alerts') }}" class="btn btn-outline btn-xs">View All Feed</a>
+            </div>
+        </div>
+        <div class="panel-body">
+            <div class="live-alerts-list" id="dashboard-alerts-feed">
+                <!-- Alerts injected dynamically by polling -->
+                <div class="empty-state">
+                    <i class="fa-solid fa-shield-halved fa-3x"></i>
+                    <p>Sensor monitoring active. Awaiting network events...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Right Column: Visualizations -->
+    <div class="panel-card col-span-2">
+        <div class="panel-header">
+            <h3><i class="fa-solid fa-chart-pie"></i> Detected Threat Categories</h3>
+        </div>
+        <div class="panel-body centered-content">
+            <div class="chart-container" style="position: relative; height:240px; width:100%">
+                <canvas id="category-chart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Bottom row: Quick Threat Map & Network Overview -->
+<div class="dashboard-grid second-row">
+    <!-- Threat Map -->
+    <div class="panel-card col-span-2">
+        <div class="panel-header">
+            <h3><i class="fa-solid fa-earth-americas"></i> Threat Map</h3>
+            <div class="header-actions">
+                <a href="{{ url_for('route_threat_map') }}" class="btn btn-outline btn-xs">Expand Map</a>
+            </div>
+        </div>
+        <div class="panel-body centered-content">
+            <!-- Simulated Hub-and-Spoke diagram -->
+            <div class="mini-threat-map" id="mini-threat-map-container">
+                <!-- SVG/HTML structure of Central Sensor Node, Protected Network, and surrounding Attackers -->
+                <div class="map-wrapper">
+                    <div class="map-node protected" title="Protected Network (192.168.1.0/24)">
+                        <i class="fa-solid fa-network-wired"></i>
+                        <span>Protected Net</span>
+                    </div>
+                    
+                    <div class="map-connection-line line-1"></div>
+                    
+                    <div class="map-node sensor" title="IDS Sensor Active">
+                        <i class="fa-solid fa-shield-halved"></i>
+                        <span>IDS Sensor</span>
+                    </div>
+                    
+                    <div class="attacker-nodes-container" id="mini-map-attackers">
+                        <!-- Dynamic nodes representing attack IPs will be populated by JS -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Network Overview -->
+    <div class="panel-card col-span-3">
+        <div class="panel-header">
+            <h3><i class="fa-solid fa-chart-area"></i> Network Traffic Overview</h3>
+            <div class="header-actions">
+                <a href="{{ url_for('route_network') }}" class="btn btn-outline btn-xs">Full Metrics</a>
+            </div>
+        </div>
+        <div class="panel-body">
+            <div class="chart-container" style="position: relative; height:240px; width:100%">
+                <canvas id="traffic-mini-chart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Initialize Dashboard Chart variables
+    document.addEventListener("DOMContentLoaded", function() {
+        initDashboardCharts();
+        startGlobalPolling();
+    });
+</script>
+{% endblock %}

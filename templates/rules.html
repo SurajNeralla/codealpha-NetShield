@@ -1,0 +1,168 @@
+{% extends 'base.html' %}
+
+{% block title %}Detection Rules - NetShield IDS{% endblock %}
+
+{% block header_title %}IDS Detection Rules{% endblock %}
+
+{% block content %}
+<div class="rules-layout-grid">
+    <!-- Left Panel: Rules List -->
+    <div class="panel-card col-span-3">
+        <div class="panel-header">
+            <h3><i class="fa-solid fa-gears"></i> Signature & Rule Base</h3>
+        </div>
+        <div class="panel-body">
+            <!-- Filter toolbar -->
+            <div class="rules-toolbar flex-wrap">
+                <div class="search-input-wrapper flex-grow">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="text" id="rule-search" placeholder="Search rules..." oninput="filterRulesTable()">
+                </div>
+                <div class="toolbar-filters flex-row">
+                    <select id="rule-filter-severity" onchange="filterRulesTable()">
+                        <option value="">All Severities</option>
+                        <option value="Critical">Critical</option>
+                        <option value="High">High</option>
+                        <option value="Medium">Medium</option>
+                        <option value="Low">Low</option>
+                    </select>
+                    <select id="rule-filter-category" onchange="filterRulesTable()">
+                        <option value="">All Categories</option>
+                        <option value="Reconnaissance">Reconnaissance</option>
+                        <option value="Web Attacks">Web Attacks</option>
+                        <option value="DNS Anomalies">DNS Anomalies</option>
+                        <option value="Authentication Attacks">Authentication Attacks</option>
+                        <option value="Malware Indicators">Malware Indicators</option>
+                        <option value="Policy Violations">Policy Violations</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Table -->
+            <div class="table-responsive">
+                <table class="soc-table" id="rules-table">
+                    <thead>
+                        <tr>
+                            <th>Rule ID</th>
+                            <th>Rule Name</th>
+                            <th>Category</th>
+                            <th>Severity</th>
+                            <th>Proto</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="rules-table-body">
+                        <!-- Loaded dynamically -->
+                        <tr>
+                            <td colspan="8" class="text-center">Loading rules from database...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Right Panel: Create Custom Rule -->
+    <div class="panel-card col-span-2">
+        <div class="panel-header">
+            <h3><i class="fa-solid fa-plus-circle"></i> Create Detection Rule</h3>
+        </div>
+        <div class="panel-body">
+            <div class="info-note mb-15">
+                <i class="fa-solid fa-circle-info"></i>
+                <span>Custom rules will be parsed by NetShield's detection engine and matched against incoming traffic to generate dashboard alerts.</span>
+            </div>
+
+            <form id="create-rule-form" onsubmit="submitCustomRule(event)">
+                <div class="form-group">
+                    <label for="rule-name">Rule Name <span class="text-red">*</span></label>
+                    <input type="text" id="rule-name" required placeholder="e.g. Suspicious HTTP Request">
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group flex-1">
+                        <label for="rule-category">Category <span class="text-red">*</span></label>
+                        <select id="rule-category" required>
+                            <option value="Reconnaissance">Reconnaissance</option>
+                            <option value="Web Attacks">Web Attacks</option>
+                            <option value="DNS Anomalies">DNS Anomalies</option>
+                            <option value="Authentication Attacks">Authentication Attacks</option>
+                            <option value="Malware Indicators">Malware Indicators</option>
+                            <option value="Policy Violations">Policy Violations</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group flex-1">
+                        <label for="rule-severity">Severity <span class="text-red">*</span></label>
+                        <select id="rule-severity" required>
+                            <option value="Critical">Critical</option>
+                            <option value="High" selected>High</option>
+                            <option value="Medium">Medium</option>
+                            <option value="Low">Low</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group flex-1">
+                        <label for="rule-protocol">Protocol <span class="text-red">*</span></label>
+                        <select id="rule-protocol" required>
+                            <option value="TCP" selected>TCP</option>
+                            <option value="UDP">UDP</option>
+                            <option value="ICMP">ICMP</option>
+                            <option value="HTTP">HTTP</option>
+                            <option value="DNS">DNS</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group flex-1">
+                        <label for="rule-action">Action <span class="text-red">*</span></label>
+                        <select id="rule-action" required>
+                            <option value="Alert" selected>Alert</option>
+                            <option value="Log">Log</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group flex-1">
+                        <label for="rule-source">Source Host <span class="text-red">*</span></label>
+                        <input type="text" id="rule-source" required value="any" placeholder="e.g. 192.168.1.0/24 or any">
+                    </div>
+                    
+                    <div class="form-group flex-1">
+                        <label for="rule-destination">Destination <span class="text-red">*</span></label>
+                        <input type="text" id="rule-destination" required value="any" placeholder="e.g. 192.168.1.10 or any">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="rule-condition">Condition / Matching Pattern <span class="text-red">*</span></label>
+                    <textarea id="rule-condition" required placeholder="e.g. content: 'UNION SELECT'; msg: 'SQL Injection detected';" rows="3"></textarea>
+                    <small class="helper-text">Enter signature rules contents or trigger threshold constraints.</small>
+                </div>
+
+                <div class="form-actions mt-20">
+                    <button type="submit" class="btn btn-primary btn-block">
+                        <i class="fa-solid fa-floppy-disk"></i> Create Rule
+                    </button>
+                    <button type="button" class="btn btn-outline btn-block mt-10" onclick="resetRuleForm()">
+                        Cancel
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        loadRulesData();
+    });
+</script>
+{% endblock %}

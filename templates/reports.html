@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+
+{% block title %}Security Reports - NetShield IDS{% endblock %}
+
+{% block header_title %}SOC Assessment Reports{% endblock %}
+
+{% block content %}
+<div class="reports-container-grid">
+    <!-- Left column: Generator configuration & trigger actions -->
+    <div class="panel-card col-span-2">
+        <div class="panel-header">
+            <h3><i class="fa-solid fa-file-invoice-dollar"></i> Report Generator</h3>
+        </div>
+        <div class="panel-body">
+            <div class="info-note mb-20">
+                <i class="fa-solid fa-circle-question"></i>
+                <span>Select an export layout to compile NetShield's security metrics, attack categories, timelines, and analysts' mitigation actions into a deliverable document.</span>
+            </div>
+
+            <!-- Export Form -->
+            <div class="report-actions-panel">
+                <div class="report-profile-summary">
+                    <h4>Current Assessment Profile</h4>
+                    <ul>
+                        <li><strong>Sensors Status:</strong> <span class="text-green">Online</span></li>
+                        <li><strong>Engine Base:</strong> <span id="report-engine-mode">Demo Mode</span></li>
+                        <li><strong>Database:</strong> SQLite Local</li>
+                    </ul>
+                </div>
+
+                <div class="export-button-vertical mt-20">
+                    <a href="{{ url_for('route_export_report', format='pdf') }}" class="btn btn-primary btn-block btn-lg" target="_blank">
+                        <i class="fa-solid fa-file-pdf"></i> Generate PDF Assessment
+                    </a>
+                    <a href="{{ url_for('route_export_report', format='html') }}" class="btn btn-outline btn-block mt-10" target="_blank">
+                        <i class="fa-solid fa-file-code"></i> Preview HTML Report
+                    </a>
+                    <a href="{{ url_for('route_export_report', format='json') }}" class="btn btn-outline btn-block mt-10" target="_blank">
+                        <i class="fa-solid fa-file-lines"></i> Export JSON Data
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Right column: Executive preview -->
+    <div class="panel-card col-span-3">
+        <div class="panel-header">
+            <h3><i class="fa-solid fa-eye"></i> Executive Summary Preview</h3>
+        </div>
+        <div class="panel-body report-preview-body" id="report-preview-container">
+            <!-- Loading indicator -->
+            <div class="text-center p-40">
+                <i class="fa-solid fa-circle-notch fa-spin fa-2x"></i>
+                <p class="mt-10">Compiling preview summary...</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        loadReportPreview();
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+
+{% block title %}Blocked Hosts - NetShield IDS{% endblock %}
+
+{% block header_title %}Simulated Blocked Sources{% endblock %}
+
+{% block content %}
+<div class="alert-banner info">
+    <div class="banner-icon"><i class="fa-solid fa-ban"></i></div>
+    <div class="banner-text">
+        <strong>DEFENSIVE ISOLATION:</strong> The blocked hosts list represents compromised or aggressive IPs restricted at the NetShield sensor gateway. In Demo Mode, this represents simulated containment.
+    </div>
+</div>
+
+<div class="panel-card mt-20">
+    <div class="panel-header flex-between">
+        <h3><i class="fa-solid fa-user-slash"></i> Gateway Blocklist</h3>
+        <div class="header-actions flex-row">
+            <div class="search-input-wrapper">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="text" id="blocklist-search" placeholder="Search blocked IPs..." oninput="filterBlocklistTable()">
+            </div>
+            <span class="count-indicator" id="blocklist-count">0 Hosts Blocked</span>
+        </div>
+    </div>
+    <div class="panel-body table-responsive">
+        <table class="soc-table" id="blocklist-table">
+            <thead>
+                <tr>
+                    <th>IP Address</th>
+                    <th>Reason / Attack Reference</th>
+                    <th>Threat Severity</th>
+                    <th>Blocked At</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody id="blocklist-table-body">
+                <!-- Loaded dynamically by JS -->
+                <tr>
+                    <td colspan="6" class="text-center">Loading blocklist data...</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        loadBlocklistData();
+    });
+</script>
+{% endblock %}

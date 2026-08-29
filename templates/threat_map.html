@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+
+{% block title %}Threat Map - NetShield IDS{% endblock %}
+
+{% block header_title %}Threat Topology Map{% endblock %}
+
+{% block content %}
+<div class="panel-card map-panel">
+    <div class="panel-header flex-between">
+        <h3><i class="fa-solid fa-circle-nodes"></i> Real-time Threat Vector Mapping</h3>
+        <div class="map-legend flex-row">
+            <span class="legend-item"><span class="dot red"></span> Critical</span>
+            <span class="legend-item"><span class="dot orange"></span> High</span>
+            <span class="legend-item"><span class="dot yellow"></span> Medium</span>
+            <span class="legend-item"><span class="dot blue"></span> Low</span>
+            <span class="legend-item"><span class="border-blocked"></span> Blocked</span>
+        </div>
+    </div>
+    
+    <div class="panel-body map-body">
+        <div class="map-instructions-box">
+            <i class="fa-solid fa-circle-info"></i>
+            <span>This layout maps source IP hosts (spokes) interacting with the central NetShield IDS sensor. Red glowing connections indicate active attack vectors. Outlined hosts indicate blocked/isolated nodes.</span>
+        </div>
+
+        <div class="interactive-threat-map-canvas" id="threat-map-canvas">
+            <div class="map-topology-grid">
+                
+                <!-- Central Core Nodes -->
+                <div class="core-segment">
+                    <!-- Protected LAN -->
+                    <div class="node-box lan-node">
+                        <div class="node-icon"><i class="fa-solid fa-network-wired"></i></div>
+                        <div class="node-details">
+                            <h4>Protected Network</h4>
+                            <span class="mono">192.168.1.0/24</span>
+                        </div>
+                    </div>
+                    
+                    <div class="connection-pipe vertical">
+                        <div class="flow-pulse-indicator down"></div>
+                    </div>
+                    
+                    <!-- IDS Sensor Gateway -->
+                    <div class="node-box gateway-node animate-pulse-border">
+                        <div class="node-icon"><i class="fa-solid fa-shield-halved"></i></div>
+                        <div class="node-details">
+                            <h4>NetShield Sensor</h4>
+                            <span class="mono-badge green">ACTIVE</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Surrounding Spoke Nodes Container -->
+                <div class="spoke-nodes-canvas" id="interactive-spokes-container">
+                    <!-- Spoke nodes and SVG lines will be rendered here dynamically by JS based on recent alerts -->
+                </div>
+                
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        initFullThreatMap();
+    });
+</script>
+{% endblock %}

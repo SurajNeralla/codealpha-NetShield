@@ -1,0 +1,130 @@
+{% extends 'base.html' %}
+
+{% block title %}System Health - NetShield IDS{% endblock %}
+
+{% block header_title %}IDS Sensor Health & Diagnostic Status{% endblock %}
+
+{% block content %}
+<div class="health-grid">
+    <!-- Component Health Status Cards -->
+    <div class="panel-card col-span-3">
+        <div class="panel-header">
+            <h3><i class="fa-solid fa-server"></i> Core Services Status</h3>
+        </div>
+        <div class="panel-body">
+            <div class="service-health-list">
+                
+                <!-- Suricata Engine -->
+                <div class="service-health-item">
+                    <div class="service-info-col">
+                        <span class="icon-indicator" id="health-suricata-icon"><i class="fa-solid fa-network-wired"></i></span>
+                        <div class="service-meta">
+                            <h4>Suricata Detection Engine</h4>
+                            <p class="helper-text" id="health-suricata-desc">Checking interface logs...</p>
+                        </div>
+                    </div>
+                    <span class="health-badge" id="health-suricata-badge">checking</span>
+                </div>
+
+                <!-- Log Parser -->
+                <div class="service-health-item">
+                    <div class="service-info-col">
+                        <span class="icon-indicator green"><i class="fa-solid fa-code-branch"></i></span>
+                        <div class="service-meta">
+                            <h4>Log Parser Thread</h4>
+                            <p class="helper-text" id="health-parser-desc">Monitors eve.json updates</p>
+                        </div>
+                    </div>
+                    <span class="health-badge green" id="health-parser-badge">Active</span>
+                </div>
+
+                <!-- Alert processing engine -->
+                <div class="service-health-item">
+                    <div class="service-info-col">
+                        <span class="icon-indicator green"><i class="fa-solid fa-gears"></i></span>
+                        <div class="service-meta">
+                            <h4>Alert Processing Engine</h4>
+                            <p class="helper-text">Classifies severity & matches rules</p>
+                        </div>
+                    </div>
+                    <span class="health-badge green">Active</span>
+                </div>
+
+                <!-- Database Connection -->
+                <div class="service-health-item">
+                    <div class="service-info-col">
+                        <span class="icon-indicator green"><i class="fa-solid fa-database"></i></span>
+                        <div class="service-meta">
+                            <h4>SQLite Local Database</h4>
+                            <p class="helper-text" id="health-db-desc">SQL storage active</p>
+                        </div>
+                    </div>
+                    <span class="health-badge green">Connected</span>
+                </div>
+
+                <!-- Web dashboard -->
+                <div class="service-health-item">
+                    <div class="service-info-col">
+                        <span class="icon-indicator green"><i class="fa-solid fa-desktop"></i></span>
+                        <div class="service-meta">
+                            <h4>Web Dashboard UI</h4>
+                            <p class="helper-text">Flask web endpoints serving pages</p>
+                        </div>
+                    </div>
+                    <span class="health-badge green">Online</span>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- Diagnostic Details Column -->
+    <div class="panel-card col-span-2">
+        <div class="panel-header">
+            <h3><i class="fa-solid fa-terminal"></i> Diagnostic Statistics</h3>
+        </div>
+        <div class="panel-body diagnostic-summary-panel">
+            <table class="diagnostic-table">
+                <tbody>
+                    <tr>
+                        <td><strong>OS Environment:</strong></td>
+                        <td id="diag-os" class="mono">-</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Python Version:</strong></td>
+                        <td id="diag-python" class="mono">-</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Database Path:</strong></td>
+                        <td id="diag-db-path" class="mono">-</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Total Alerts Logged:</strong></td>
+                        <td id="diag-total-alerts" class="mono">0</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Active Signatures:</strong></td>
+                        <td id="diag-active-rules" class="mono">0</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Demo Mode Stream:</strong></td>
+                        <td id="diag-demo-status" class="mono">-</td>
+                    </tr>
+                </tbody>
+            </table>
+            
+            <button class="btn btn-outline btn-block mt-20" onclick="refreshHealthMetrics()">
+                <i class="fa-solid fa-rotate"></i> Refresh Diagnostic Check
+            </button>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        refreshHealthMetrics();
+    });
+</script>
+{% endblock %}

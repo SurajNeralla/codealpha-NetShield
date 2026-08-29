@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ report.title }}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Roboto+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Outfit', sans-serif;
+            color: #1e293b;
+            background-color: #ffffff;
+            margin: 0;
+            padding: 40px;
+            line-height: 1.6;
+            font-size: 14px;
+        }
+        .print-btn-container {
+            display: flex;
+            justify-content: flex-end;
+            margin-bottom: 30px;
+        }
+        .btn {
+            background-color: #3b82f6;
+            color: #ffffff;
+            border: none;
+            padding: 8px 16px;
+            font-weight: 600;
+            font-size: 13px;
+            border-radius: 6px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .btn:hover {
+            background-color: #2563eb;
+        }
+        .report-header {
+            border-bottom: 2px solid #e2e8f0;
+            padding-bottom: 15px;
+            margin-bottom: 30px;
+        }
+        .report-header h1 {
+            font-size: 24px;
+            color: #0f172a;
+            margin: 0 0 5px 0;
+        }
+        .report-meta {
+            font-size: 12px;
+            color: #64748b;
+        }
+        .report-meta table {
+            width: 100%;
+        }
+        .report-meta td {
+            padding: 2px 0;
+        }
+        .section {
+            margin-bottom: 35px;
+            page-break-inside: avoid;
+        }
+        .section h2 {
+            font-size: 16px;
+            color: #1e3a8a;
+            border-bottom: 1px solid #e2e8f0;
+            padding-bottom: 6px;
+            margin-top: 0;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        table.data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+            font-size: 13px;
+        }
+        table.data-table th, 
+        table.data-table td {
+            padding: 10px 12px;
+            border-bottom: 1px solid #cbd5e1;
+            text-align: left;
+            vertical-align: top;
+        }
+        table.data-table th {
+            background-color: #f1f5f9;
+            color: #475569;
+            font-weight: 700;
+        }
+        .tag {
+            font-size: 10px;
+            font-weight: 700;
+            padding: 2px 6px;
+            border-radius: 4px;
+            text-transform: uppercase;
+        }
+        .tag.critical { background-color: #fef2f2; color: #ef4444; }
+        .tag.high { background-color: #fff7ed; color: #f97316; }
+        .tag.medium { background-color: #fefbeb; color: #d97706; }
+        .tag.low { background-color: #ecfdf5; color: #10b981; }
+        
+        .mono {
+            font-family: 'Roboto Mono', monospace;
+            font-size: 12.5px;
+        }
+        ol {
+            padding-left: 20px;
+            margin-top: 5px;
+        }
+        ol li {
+            margin-bottom: 10px;
+        }
+        
+        /* Print layout rules */
+        @media print {
+            .print-btn-container {
+                display: none;
+            }
+            body {
+                padding: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="print-btn-container">
+        <button class="btn" onclick="window.print()">
+            <!-- Inline SVG icon as FontAwesome is not available offline or slow in prints -->
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="feather feather-printer"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
+            Print Report / Save PDF
+        </button>
+    </div>
+
+    <div class="report-header">
+        <h1>{{ report.title }}</h1>
+        <div class="report-meta">
+            <table>
+                <tr>
+                    <td width="15%"><strong>Assessment Period:</strong></td>
+                    <td>{{ report.monitoring_period }}</td>
+                    <td width="15%"><strong>Sensor Gateway:</strong></td>
+                    <td>NetShield active sensor cluster</td>
+                </tr>
+                <tr>
+                    <td><strong>Generated At:</strong></td>
+                    <td>{{ report.generated_at }}</td>
+                    <td><strong>Log Profile:</strong></td>
+                    <td>{{ report.summary.split(' ')[0] }} ({{ report.total_alerts }} Detections)</td>
+                </tr>
+            </table>
+        </div>
+    </div>
+
+    <div class="section">
+        <h2>Executive Summary</h2>
+        <p>{{ report.summary }}</p>
+    </div>
+
+    <div class="section">
+        <h2>IDS Incident Summary Statistics</h2>
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th width="20%">Severity Level</th>
+                    <th width="15%">Alerts Count</th>
+                    <th>Mitigation Classification</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><span class="tag critical">Critical</span></td>
+                    <td class="mono"><strong>{{ report.critical_alerts }}</strong></td>
+                    <td>Immediate containment action required. Compromise indicators, database injection attempts, or verified command and control beacons.</td>
+                </tr>
+                <tr>
+                    <td><span class="tag high">High</span></td>
+                    <td class="mono"><strong>{{ report.high_alerts }}</strong></td>
+                    <td>Elevated threat activity. Rapid port scans, SSH password cracking, or automated host probes.</td>
+                </tr>
+                <tr>
+                    <td><span class="tag medium">Medium</span></td>
+                    <td class="mono"><strong>{{ report.medium_alerts }}</strong></td>
+                    <td>Suspicious traffic profiles. Unauthorized scanning agents, policy violations, or DNS anomalies.</td>
+                </tr>
+                <tr>
+                    <td><span class="tag low">Low</span></td>
+                    <td class="mono"><strong>{{ report.low_alerts }}</strong></td>
+                    <td>Low-risk indicators. Informational network diagnostics, configuration tests, or non-malicious anomalies.</td>
+                </tr>
+                <tr style="background-color: #f8fafc; font-weight: bold;">
+                    <td>Total Logs Count</td>
+                    <td class="mono">{{ report.total_alerts }}</td>
+                    <td>Cumulative intrusions caught by NetShield IDS sensors.</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="section">
+        <h2>Chronological Threat Detections Timeline</h2>
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th width="20%">Timestamp</th>
+                    <th>Threat Signature</th>
+                    <th width="12%">Severity</th>
+                    <th width="18%">Source IP</th>
+                    <th width="10%">Proto</th>
+                    <th width="12%">Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for alert in report.timeline %}
+                <tr>
+                    <td class="mono">{{ alert.timestamp.replace('T', ' ') }}</td>
+                    <td><strong>{{ alert.signature }}</strong></td>
+                    <td><span class="tag {{ alert.severity.toLowerCase() }}">{{ alert.severity }}</span></td>
+                    <td class="mono">{{ alert.source_ip }}</td>
+                    <td class="mono">{{ alert.protocol }}</td>
+                    <td>{{ alert.status }}</td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="6" style="text-align: center;">No threat events registered.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="section">
+        <h2>Simulated Firewall Containment Logs</h2>
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th width="20%">Isolated IP Address</th>
+                    <th>Incident Trigger Reason</th>
+                    <th width="15%">Threat Level</th>
+                    <th width="20%">Containment Time</th>
+                    <th width="12%">Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for b in report.blocked_ips %}
+                <tr>
+                    <td class="mono" style="color: #ef4444; font-weight: bold;">{{ b.ip_address }}</td>
+                    <td>{{ b.reason }}</td>
+                    <td><span class="tag {{ b.severity.toLowerCase() }}">{{ b.severity }}</span></td>
+                    <td class="mono">{{ b.created_at }}</td>
+                    <td>Blocked</td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="5" style="text-align: center;">No source hosts are currently isolated at the gateway.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="section">
+        <h2>Mitigation Plan & Actions</h2>
+        <ol>
+            {% for rec in report.recommendations %}
+            <li><strong>{{ rec.split(':')[0] }}:</strong>{{ rec.split(':')[1] }}</li>
+            {% endfor %}
+        </ol>
+    </div>
+
+</body>
+</html>
